@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Audio Playlist Manager</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: white;
+    }
+
+    header {
+        padding: 20px;
+        text-align: center;
+        background: #111827;
+        font-size: 22px;
+        font-weight: bold;
+        color: #38bdf8;
+    }
+
+    .search-box {
+        display: flex;
+        justify-content: center;
+        margin: 20px;
+    }
+
+    .search-box input {
+        width: 300px;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        padding: 20px;
+    }
+
+    .card {
+        background: #1e293b;
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        transition: 0.3s;
+    }
+
+    .card:hover {
+        transform: scale(1.03);
+        background: #263244;
+    }
+
+    .title {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .genre {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 10px;
+    }
+
+    button {
+        padding: 6px 10px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #38bdf8;
+        color: black;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #0ea5e9;
+    }
+
+    .player {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        background: #111827;
+        padding: 15px;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        align-items: center;
+        border-top: 1px solid #334155;
+    }
+
+    audio {
+        width: 300px;
+    }
+</style>
+</head>
+
+<body>
+
+<header>🎵 Audio Playlist Metadata Manager</header>
+
+<div class="search-box">
+    <input type="text" id="search" placeholder="Search by title or genre...">
+</div>
+
+<div class="grid" id="songGrid"></div>
+
+<div class="player">
+    <span id="nowPlaying">Now Playing: None</span>
+    <audio id="audioPlayer" controls></audio>
+</div>
+
+<script>
+// 📦 Mock Database
+const tracks = [
+    { title: "Sunny Vibes", genre: "Pop", src: "audio1.mp3" },
+    { title: "Night Drive", genre: "Lo-fi", src: "audio2.mp3" },
+    { title: "Deep Focus", genre: "Ambient", src: "audio3.mp3" },
+    { title: "Energetic Beat", genre: "EDM", src: "audio4.mp3" },
+    { title: "Calm Waves", genre: "Relax", src: "audio5.mp3" }
+];
+
+const grid = document.getElementById("songGrid");
+const search = document.getElementById("search");
+const audioPlayer = document.getElementById("audioPlayer");
+const nowPlaying = document.getElementById("nowPlaying");
+
+// 🎨 Render Songs
+function renderSongs(list) {
+    grid.innerHTML = "";
+
+    list.forEach((track, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <div class="title">${track.title}</div>
+            <div class="genre">Genre: ${track.genre}</div>
+            <button onclick="playSong(${index})">Play</button>
+        `;
+
+        grid.appendChild(card);
+    });
+}
+
+// ▶️ Play Song
+function playSong(index) {
+    const track = tracks[index];
+    audioPlayer.src = track.src; // replace with real audio file path
+    audioPlayer.play();
+
+    nowPlaying.textContent = "Now Playing: " + track.title;
+}
+
+// 🔎 Search Function
+search.addEventListener("input", function () {
+    const value = this.value.toLowerCase();
+
+    const filtered = tracks.filter(track =>
+        track.title.toLowerCase().includes(value) ||
+        track.genre.toLowerCase().includes(value)
+    );
+
+    renderSongs(filtered);
+});
+
+// Initial load
+renderSongs(tracks);
+</script>
+
+</body>
+</html>
