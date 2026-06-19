@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Audio Visualizer</title>
+<style>
+    body {
+        margin: 0;
+        background: #0b0f1a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: Arial, sans-serif;
+        color: white;
+    }
+
+    h2 {
+        margin-top: 20px;
+        color: #00e5ff;
+        letter-spacing: 1px;
+    }
+
+    .controls {
+        margin: 15px;
+    }
+
+    input[type="file"] {
+        padding: 10px;
+        background: #1c2233;
+        color: white;
+        border: 1px solid #00e5ff;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    canvas {
+        margin-top: 20px;
+        background: radial-gradient(circle, #111827, #05070d);
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+    }
+
+    audio {
+        margin-top: 15px;
+        width: 300px;
+    }
+</style>
+</head>
+<body>
+
+<h2>🎧 Audio Visualizer</h2>
+
+<div class="controls">
+    <input type="file" id="audioFile" accept="audio/*">
+</div>
+
+<audio id="audio" controls></audio>
+
+<canvas id="canvas" width="800" height="300"></canvas>
+
+<script>
+const fileInput = document.getElementById("audioFile");
+const audio = document.getElementById("audio");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let audioCtx, analyser, source, dataArray;
+
+fileInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    audio.src = url;
+    audio.load();
+
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (source) {
+        source.disconnect();
+    }
+
+    source = audioCtx.createMediaElementSource(audio);
+    analyser = audioCtx.createAnalyser();
+
+    source.connect(analyser);
+    analyser.connect(audioCtx.destination);
+
+    analyser.fftSize = 256;
+    const bufferLength = analyser.frequencyBinCount;
+    dataArray = new Uint8Array(bufferLength);
+
+    visualize(bufferLength);
+});
+
+function visualize(bufferLength) {
+    function draw() {
+        requestAnimationFrame(draw);
+
+        analyser.getByteFrequencyData(dataArray);
+
+        ctx.fillStyle = "#05070d";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        let barWidth = (canvas.width / bufferLength) * 1.5;
+        let x = 0;
+
+        for (let i = 0; i < bufferLength; i++) {
+            let barHeight = dataArray[i];
+
+            let r = barHeight + 50;
+            let g = 200;
+            let b = 255 - barHeight;
+
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+
+            x += barWidth + 1;
+        }
+    }
+
+    draw();
+}
+</script>
+
+</body>
+</html>
